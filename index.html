@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Chương 4 — Cạnh tranh và độc quyền trong nền kinh tế thị trường — Kinh tế chính trị Mác – Lênin</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #f2f5fa; color: #1c2733; min-height: 100vh; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+  header { text-align: center; padding: 22px 10px 8px; }
+  header h1 { font-size: 22px; color: #1f3b63; }
+  header p { color: #5a6b80; font-size: 14px; margin-top: 6px; }
+  .card { background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(31,59,99,.08); padding: 20px; margin-top: 14px; }
+  .btn { display: inline-block; border: none; cursor: pointer; background: #1f6fd6; color: #fff; font-size: 16px; font-weight: 600; padding: 12px 22px; border-radius: 10px; }
+  .btn:hover { background: #185cb4; }
+  .btn.ghost { background: #e8eef7; color: #1f3b63; }
+  .btn.ghost:hover { background: #d7e2f2; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .spread { justify-content: space-between; }
+  label.opt-mode { display: flex; gap: 8px; align-items: center; background: #f2f5fa; border: 2px solid #dbe4f0; border-radius: 10px; padding: 12px 14px; cursor: pointer; flex: 1; min-width: 200px; }
+  label.opt-mode input { accent-color: #1f6fd6; width: 18px; height: 18px; }
+  .chk { display: flex; gap: 8px; align-items: center; font-size: 15px; cursor: pointer; }
+  .chk input { accent-color: #1f6fd6; width: 18px; height: 18px; }
+  .progress { height: 10px; background: #e3eaf4; border-radius: 6px; overflow: hidden; margin: 10px 0 4px; }
+  .progress > div { height: 100%; background: #1f6fd6; width: 0%; transition: width .25s; }
+  .meta { font-size: 14px; color: #5a6b80; display: flex; justify-content: space-between; }
+  .qtext { font-size: 18px; font-weight: 700; line-height: 1.45; margin: 12px 0 16px; }
+  .answers { display: grid; gap: 10px; }
+  .ans { text-align: left; width: 100%; background: #f7f9fc; border: 2px solid #dbe4f0; border-radius: 10px; padding: 13px 15px; font-size: 16px; cursor: pointer; line-height: 1.4; color: #1c2733; -webkit-text-fill-color: #1c2733; opacity: 1; }
+  .ans:disabled { opacity: 1; color: #1c2733; -webkit-text-fill-color: #1c2733; }
+  .ans:hover { border-color: #1f6fd6; }
+  .ans.sel { border-color: #1f6fd6; background: #e8f1fd; }
+  .ans.right { border-color: #1d9d55; background: #e5f7ec; }
+  .ans.wrong { border-color: #d63b3b; background: #fdecec; }
+  .ans .tag { font-weight: 700; margin-right: 8px; color: #1f3b63; }
+  .feedback { margin-top: 14px; font-size: 15px; padding: 12px 14px; border-radius: 10px; display: none; }
+  .feedback.ok { display: block; background: #e5f7ec; color: #146c3c; }
+  .feedback.bad { display: block; background: #fdecec; color: #9c2222; }
+  .note { margin-top: 10px; font-size: 13.5px; color: #8a6d1a; background: #fff7dd; border-radius: 8px; padding: 10px 12px; display: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; margin-top: 12px; }
+  .grid button { border: 1.5px solid #c9d6e8; background: #fff; border-radius: 8px; padding: 8px 0; font-size: 14px; cursor: pointer; }
+  .grid button.done { background: #1f6fd6; color: #fff; border-color: #1f6fd6; }
+  .grid button.cur { outline: 3px solid #f2b01e; }
+  .grid button.bad { background: #d63b3b; border-color: #d63b3b; color: #fff; }
+  .score { text-align: center; }
+  .score .big { font-size: 44px; font-weight: 800; color: #1f3b63; }
+  .review { margin-top: 14px; }
+  .review .item { border-top: 1px solid #e3eaf4; padding: 12px 0; }
+  .review .item b { color: #1f3b63; }
+  .yours { color: #d63b3b; } .correct { color: #1d9d55; font-weight: 600; }
+  .hidden { display: none !important; }
+  .center { text-align: center; }
+  .mt { margin-top: 16px; }
+  .homebtn { position: fixed; top: 12px; right: 12px; width: 46px; height: 46px; border-radius: 50%; border: none; background: #1f6fd6; color: #fff; cursor: pointer; box-shadow: 0 2px 8px rgba(31,59,99,.25); display: flex; align-items: center; justify-content: center; z-index: 50; }
+  .homebtn:hover { background: #185cb4; }
+  .homebtn svg { width: 24px; height: 24px; fill: #fff; }
+  .hist { margin-top: 16px; border-top: 1px solid #e3eaf4; padding-top: 12px; }
+  .hist h3 { font-size: 15px; color: #1f3b63; margin-bottom: 8px; }
+  .hist .hrow { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; padding: 6px 0; border-bottom: 1px dashed #e3eaf4; }
+  .hist .hrow:last-child { border-bottom: none; }
+  .breakdown { font-size: 17px; font-weight: 700; margin-top: 8px; }
+  .breakdown .ok { color: #1d9d55; } .breakdown .bad { color: #d63b3b; } .breakdown .skip { color: #5a6b80; }
+</style>
+</head>
+<body>
+<button class="homebtn" id="btnHome" onclick="goHome()" title="Về trang đầu" aria-label="Về trang đầu"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9a1 1 0 0 1-1 1h-4v-6H11v6H7a1 1 0 0 1-1-1v-9H3z"/></svg></button>
+<div class="wrap">
+  <header>
+    <h1>Quiz Chương 4 — Cạnh tranh và độc quyền trong nền kinh tế thị trường</h1>
+    <p>75 câu trắc nghiệm — làm trực tiếp trên trang này, chấm điểm ngay</p>
+  </header>
+
+  <!-- START -->
+  <div class="card" id="screen-start">
+    <h2 style="font-size:18px;margin-bottom:12px;">Chọn chế độ làm bài</h2>
+    <div class="row">
+      <label class="opt-mode"><input type="radio" name="mode" value="practice" checked>
+        <span><b>Luyện tập</b><br><small>Biết đúng/sai ngay sau mỗi câu</small></span></label>
+      <label class="opt-mode"><input type="radio" name="mode" value="exam">
+        <span><b>Thi thử</b><br><small>Làm hết 75 câu, nộp bài mới chấm (tối đa 75 phút)</small></span></label>
+    </div>
+    <div class="row mt">
+      <label class="chk"><input type="checkbox" id="shuffleQ"> Trộn thứ tự câu hỏi</label>
+      <label class="chk"><input type="checkbox" id="shuffleA"> Trộn thứ tự đáp án</label>
+    </div>
+    <div class="center mt">
+      <button class="btn" onclick="startQuiz()">Bắt đầu làm bài</button>
+    </div>
+    <div class="hist hidden" id="histStart"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="card hidden" id="screen-quiz">
+    <div class="meta"><span id="counter">Câu 1/75</span><span id="timer"></span><span id="scoreLive"></span></div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="note" id="qnote"></div>
+    <div class="row spread mt">
+      <button class="btn ghost" id="btnPrev" onclick="go(-1)">← Câu trước</button>
+      <button class="btn ghost" id="btnGrid" onclick="toggleGrid()">Danh sách câu</button>
+      <button class="btn" id="btnNext" onclick="go(1)">Câu tiếp →</button>
+    </div>
+    <div class="grid hidden" id="grid"></div>
+    <div class="center mt">
+      <button class="btn hidden" id="btnSubmit" onclick="submitQuiz()">Nộp bài &amp; xem kết quả</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="card hidden" id="screen-result">
+    <div class="score">
+      <div class="big" id="finalScore">0/75</div>
+      <p class="breakdown" id="finalBreakdown"></p>
+      <p id="finalMsg" style="margin-top:6px;color:#5a6b80;"></p>
+    </div>
+    <div class="row center mt" style="justify-content:center;">
+      <button class="btn" onclick="location.reload()">Làm lại từ đầu</button>
+      <button class="btn ghost hidden" id="btnRetryWrong" onclick="retryWrong()">Làm lại các câu sai</button>
+    </div>
+    <div class="hist hidden" id="histResult"></div>
+    <div class="review" id="review"></div>
+    <p class="breakdown center" id="finalBreakdown2"></p>
+  </div>
+</div>
+
+<script>
+const DATA = [{"n": 1, "q": "Trong nền kinh tế thị trường, độc quyền:", "options": {"A": "Chỉ được hình thành một cách tự nhiên", "B": "Có thể hình thành một cách tự nhiên, cũng có thể được hình thành bởi ý chí của nhà nước", "C": "Chỉ được hình thành bởi ý chí của ý chí của nhà nước", "D": "Tất cả đều đúng"}, "answer": "B"}, {"n": 2, "q": "Tác động tích cực của độc quyền đối với nền kinh tế:", "options": {"A": "Tạo ra khả năng to lớn trong việc nghiên cứu và triển khai các hoạt động khoa học kỹ thuật, thúc đẩy sự tiến bộ kỹ thuật", "B": "Làm tăng năng suất lao động, tăng năng lực cạnh tranh của bản thân tổ chức độc quyền", "C": "Tạo được sức mạnh kinh tế góp phần thúc đẩy nền kinh tế phát triển theo hướng sản xuất lớn hiện đại", "D": "Tất cả đều đúng"}, "answer": "D"}, {"n": 3, "q": "Tác động tiêu cực của độc quyền đối với nền kinh tế:", "options": {"A": "Độc quyền xuất hiện làm cho cạnh tranh hoàn hảo, gây tiệt hại cho nguời tiêu dùng và xã hội", "B": "Độc quyền có thể thúc đẩy sự tiến bộ kỹ thuật, theo đó kĩm hãm sự phát triển kinh tế, xã hội", "C": "Độc quyền chi phối các quan hệ kinh tế, xã hội làm tăng sự phân hóa giàu nghèo", "D": "Tất cả đều đúng"}, "answer": "C"}, {"n": 4, "q": "Về mặt chính trị, hệ thống các nhà tài phiệt chi phối", "options": {"A": "Mọi hoạt động của cơ quan nhà nước", "B": "Một số hoạt động của cơ quan nhà nước", "C": "Một số hoạt động của Chính phủ", "D": "Tất cả đều đúng"}, "answer": "A"}, {"n": 5, "q": "Nghiên cứu chủ nghĩa tư bản tự do cạnh tranh, ... đã dự báo rằng: \"tự do cạnh tranh đẻ ra tập trung sản xuất và sự tập trung sản xuất này, khi phát triển đến mức độ nhất định, lại dẫn tới độc quyền\".", "options": {"A": "Adam Smith", "B": "C. Mác", "C": "V.I. Lênin", "D": "J.M. Keynes"}, "answer": "C"}, {"n": 6, "q": "Nguồn gốc của lợi nhuận độc quyền cao là:", "options": {"A": "Toàn bộ lao động của công nhân làm việc trong các xí nghiệp độc quyền", "B": "Một phần lao động không công của công nhân làm việc trong các xí nghiệp ngoài độc quyền", "C": "Phần lao động thặng dư và đôi khi cả một phần lao động tất yếu của những người sản xuất nhỏ, nhân dân lao động ở các nước tư bản và các nước thuộc địa và phụ thuộc", "D": "Tất cả đều đúng"}, "answer": "D"}, {"n": 7, "q": "Nguyên nhân ra đời của độc quyền:", "options": {"A": "Do sự phát triển của lực lượng sản xuất", "B": "Do cạnh tranh", "C": "Do khủng hoảng và sự phát triển của hệ thống tín dụng", "D": "Tất cả đều đúng"}, "answer": "D"}, {"n": 8, "q": "Độc quyền ra đời gồm mấy nguyên nhân?", "options": {"A": "3", "B": "4", "C": "5", "D": "6"}, "answer": "A"}, {"n": 9, "q": "\"Độc quyền là sự liên minh giữa các doanh nghiệp lớn, nắm trong tay phần lớn việc ... một số loại hàng hóa, có khả năng định ra giá cả độc quyền, nhằm thu lợi nhuận độc quyền cao\".", "options": {"A": "Sản xuất", "B": "Phân phối", "C": "Sản xuất và tiêu thụ", "D": "Sản xuất và phân phối"}, "answer": "C"}, {"n": 10, "q": "Một trong những tác động của độc quyền đối với nền kinh tế:", "options": {"A": "Tạo ra khả năng to lớn trong việc nghiên cứu và triển khai các hoạt động khoa học kỹ thuật, thúc đẩy sự tiến bộ kỹ thuật", "B": "Làm cho cạnh tranh không hoàn hảo, gây thiệt hại cho người tiêu dùng và xã hội", "C": "Làm giảm năng lực cạnh tranh của bản thân tổ chức độc quyền", "D": "Tất cả đều đúng"}, "answer": "A"}, {"n": 11, "q": "Chọn phương án đúng nhất: Ngoài \"chế độ tham dự\", để thu lợi nhuận độc quyền cao, các tài phiệt (hay đầu sỏ tài chính, trùm tài chính) còn thực hiện:", "options": {"A": "Đầu cơ chứng khoán ở sở giao dịch", "B": "Lập công ty mới", "C": "Phát hành trái khoán, kinh doanh công trái", "D": "Tất cả đều đúng"}, "answer": "D"}, {"n": 12, "q": "Lựa chọn phương án đúng", "options": {"A": "Các tổ chức độc quyền luôn mua và bán hàng xoay quanh giá cả, do đó họ luôn thu được lợi nhuận độc quyền cao", "B": "Các tổ chức độc quyền luôn mua và bán hàng xoay quanh giá cả sản xuất, do đó họ luôn thu được lợi nhuận độc quyền cao", "C": "Các tổ chức độc quyền luôn áp đặt giá cả cao khi bán và giá cả thấp khi mua", "D": "Tất cả đều sai"}, "answer": "C"}, {"n": 13, "q": "Độc quyền trong chủ nghĩa tư bản có bao nhiêu đặc điểm?", "options": {"A": "3", "B": "4", "C": "5", "D": "6"}, "answer": "C"}, {"n": 14, "q": "Chọn phương án đúng trong các phương án dưới đây:", "options": {"A": "Độc quyền là con đẻ của cạnh tranh, đối lập với cạnh tranh và thủ tiêu cạnh tranh", "B": "Độc quyền là con đẻ của cạnh tranh, đối lập với cạnh tranh nhưng không thủ tiêu cạnh tranh", "C": "Cạnh tranh không sinh ra độc quyền, chúng không đối lập nhau", "D": "Tất cả đều đúng"}, "answer": "B"}, {"n": 15, "q": "Bản chất của độc quyền nhà nước là:", "options": {"A": "Sự kết hợp tổ chức độc quyền tư nhân và nhà nước tư sản", "B": "Nhà nước tư sản can thiệp vào kinh tế, chi phối độc quyền", "C": "Các tổ chức độc quyền phụ thuộc vào nhà nước", "D": "Sự thỏa hiệp giữa nhà nước và tổ chức độc quyền"}, "answer": "A"}, {"n": 16, "q": "Những đặc điểm kinh tế của độc quyền nhà nước trong chủ nghĩa tư bản:", "options": {"A": "Sự kết hợp nhân sự giữa tổ chức độc quyền và nhà nước", "B": "Sự hình thành, phát triển sở hữu nhà nước", "C": "Độc quyền nhà nước trở thành công cụ để nhà nước điều tiết nền kinh tế", "D": "Tất cả đều đúng"}, "answer": "D"}, {"n": 17, "q": "Điền vào chỗ trống: \"Độc quyền nhà nước trong chủ nghĩa tư bản là sự thống nhất của ba quá trình gắn bó chặt chẽ với nhau: ... sức mạnh của các tổ chức độc quyền, ... vai trò can thiệp của nhà nước vào kinh tế, kết hợp sức mạnh của độc quyền tư nhân với sức mạnh của nhà nước trong một cơ chế thống nhất và làm cho bộ máy nhà nước ngày càng phụ thuộc vào các tổ chức độc quyền\"", "options": {"A": "Tăng ... tăng", "B": "Tăng ... giảm", "C": "Giảm ... tăng", "D": "Giảm ... giảm"}, "answer": "A"}, {"n": 18, "q": "Sở hữu độc quyền nhà nước là sự kết hợp của:", "options": {"A": "Sở hữu nhà nước và sở hữu tư nhân", "B": "Sở hữu nhà nước và sở hữu độc quyền tư nhân", "C": "Sở hữu của nhà nước tư sản", "D": "Sở hữu của nhiều nước tư bản"}, "answer": "B"}, {"n": 19, "q": "Sự xuất hiện của độc quyền nhà nước làm cho:", "options": {"A": "Mâu thuẫn của giai cấp vô sản và tư sản giảm đi", "B": "Làm cho mâu thuẫn giai cấp vô sản và tư sản sâu sắc hơn", "C": "Làm hạn chế tác động tiêu cực của độc quyền", "D": "Tất cả các đáp án trên đều đúng"}, "answer": "B"}, {"n": 20, "q": "Nguyên nhân ra đời của độc quyền nhà nước trong chủ nghĩa tư bản tự do:", "options": {"A": "Tích tụ và tập trung vốn càng lớn thì tích tụ và tập trung sản xuất càng cao, sinh ra những cơ cấu kinh tế to lớn đòi hỏi phải có một sự điều tiết từ trung tâm đối với sản xuất và phân phối", "B": "Sự phát triển của phân công lao động xã hội đã làm xuất hiện ngành mới có vai trò quan trọng trong phát triển kinh tế xã hội", "C": "Xu hướng quốc tế hóa kinh tế quốc tế", "D": "Tất cả đều đúng"}, "answer": "D"}, {"n": 21, "q": "Chủ nghĩa tư bản có hạn chế mang tính lịch sử. Đó là:", "options": {"A": "Tập trung chủ yếu vì lợi ích của thiểu số giai cấp tư sản", "B": "Chủ nghĩa tư bản đã và đang tiếp tục tham gia chiến tranh và xung đột ở nhiều nơi trên thế giới", "C": "Sự phân hóa giàu nghèo có xu hướng ngày càng sâu sắc", "D": "Tất cả đều đúng"}, "answer": "D"}, {"n": 22, "q": "Mục đích của xuất khẩu tư bản là:", "options": {"A": "Tác các ảnh hưởng về chính trị, quân sự ở nước nhập khẩu", "B": "Thu được giá trị thặng dư và các nguồn lợi nhuận khác ở nước nhập khẩu tư bản", "C": "Tất cả đều sai", "D": "Giúp đỡ các nước nhập khẩu tư bản phát triển"}, "answer": "B"}, {"n": 23, "q": "Trong quá trình phát triển, chủ nghĩa tư bản có nhiều mặt tích cực đối với sự phát triển sản xuất xã hội. Đó là:", "options": {"A": "Thúc đẩy lực lượng sản xuất phát triển nhanh chóng", "B": "Làm gia tăng phân hóa giàu nghèo", "C": "Gây ô nhiễm môi trường", "D": "Cạnh tranh không hoàn hảo"}, "answer": "A"}, {"n": 24, "q": "Điền vào chỗ trống: Khi các tổ chức độc quyền xuất hiện, các tổ chức độc quyền cso thể ấn định ... độc quyền mua, độc quyền bán để thu ... độc quyền cao", "options": {"A": "giá cả ... lợi nhuận", "B": "lợi nhuận ... giá cả", "C": "giá cả ... giá cả", "D": "lợi nhuận ... lợi nhuận"}, "answer": "A"}, {"n": 25, "q": "Một trong những hình thức đầu tư gián tiếp:", "options": {"A": "Hình thức đầu tư thông qua các định chế tài chính trung gian khác mà nhà đầu tư không trực tiếp tham gia quản lý hoạt động đầu tư", "B": "Hình thức xuất khẩu tư bản để xây dựng những xí nghiệp mới", "C": "Mua lại những xí nghiệp đang hoạt động ở nước nhận đầu tư để trực tiếp kinh doanh thu lợi nhuận cao", "D": "Tất cả đều đúng"}, "answer": "A"}, {"n": 26, "q": "Đầu tư trực tiếp:", "options": {"A": "Là hình thức xuất khẩu tư bản để xây dựng những xí nghiệp mới", "B": "Mua lại những xí nghiệp đang hoạt động ở nước nhận đầu tư để trực tiếp kinh doanh thu lợi nhuận cao, biến nó thành một chi nhánh của \"công ty mẹ\" ở chính quốc", "C": "Là hình thức xuất khấu tư bản để xây dựng những xí nghiệp mới hoặc mua lại những xí nghiệp đang hoạt động ở nước nhận đầu tư để trực tiếp kinh doanh thu lợi nhuận cao, biến nó thành một chi nhánh của \"công ty mẹ\" ở chính quốc", "D": "Tất cả đều sai"}, "answer": "C"}, {"n": 27, "q": "Trong giai đoạn chủ nghĩa tư bản độc quyền có những hình thức cạnh tranh nào? Chọn phương án trả lời đúng nhất trong các phương án sau:", "options": {"A": "Cạnh tranh giữa tổ chức độc quyền với xí nghiệp ngoài độc quyền", "B": "Cạnh tranh giữa các tổ chức độc quyền với nhau", "C": "Cạnh tranh trong nội bộ tổ chức độc quyền", "D": "Tất cả đều đúng"}, "answer": "D"}, {"n": 28, "q": "Lựa chọn phương án đúng:", "options": {"A": "Lợi nhuận độc quyền là lợi nhuận thu được thấp hơn lợi nhuận bình quân, do sự thống trị của các tổ chức độc quyền đem lại", "B": "Lợi nhuận độc quyền là lợi nhuận thu được cao hơn lợi nhuận bình quân, do sự thống trị của các tổ chức độc quyền đem lại", "C": "Lợi nhuận độc quyền là doanh thu cao hơn lợi nhuận bình quân, do sự thống trị của các tổ chức độc quyền đem lại", "D": "Tất cả đều sai"}, "answer": "B"}, {"n": 29, "q": "Điền vào chỗ trống: Các tổ chức độc quyền thống trị bằng cách khống chế (áp đặt) giá bán hàng hóa cao và giá mua hàng hóa thấp, do đó các tổ chức độc quyền luôn thu được ... độc quyền cao", "options": {"A": "Lợi nhuận", "B": "Giá bán", "C": "Giá cả", "D": "Doanh thu"}, "answer": "A"}, {"n": 30, "q": "Phương thức sản xuất tư bản chủ nghĩa có những giai đoạn nào?", "options": {"A": "Chủ nghĩa tư bản tự do cạnh tranh và chủ nghĩa tư bản độc quyền", "B": "Chủ nghĩa tư bản hiện đại và chủ nghĩa tư bản độc quyền", "C": "Chủ nghĩa tư bản hiện đại và chủ nghĩa tư bản tự do cạnh tranh", "D": "Chủ nghĩa tư bản ngày nay và chủ nghĩa tư bản độc quyền"}, "answer": "A"}, {"n": 31, "q": "Chọn đáp án đúng nhất: Mục đích của Hội chủ xí nghiệp trong chủ nghĩa tư bản độc quyền nhà nước là chi phối đường lối…", "options": {"A": "Kinh tế và văn hóa của nhà nước", "B": "Chính trị và quân sự của nhà nước", "C": "Kinh tế và chính trị của nhà nước", "D": "Văn hóa và quân sự của nhà nước"}, "answer": "C"}, {"n": 32, "q": "Trong chủ nghĩa tư bản độc quyền nhà nước, sở hữu độc quyền nhà nước là sở hữu:", "options": {"A": "Công cộng", "B": "Tập thể của giai cấp tư sản độc quyền", "C": "Tư nhân tư bản chủ nghĩa", "D": "Hỗn hợp"}, "answer": "B"}, {"n": 33, "q": "Sự ra đời của tư bản tài chính là kết quả của sự phát triển…", "options": {"A": "độc quyền ngân hàng", "B": "sự phát triển của thị trường tài chính", "C": "độc quyền công nghiệp", "D": "quá trình xâm nhập liên kết độc quyền ngân hàng với độc quyền"}, "answer": "D"}, {"n": 34, "q": "Chủ nghĩa tư bản độc quyền xuất hiện vào thời kỳ lịch sử nào?", "options": {"A": "Cuối thế kỷ XVI đầu thế kỷ XVII", "B": "Cuối thế kỷ XVII đầu thế kỷ XVIII", "C": "Cuối thế kỷ XVIII đầu thế kỷ XIX", "D": "Cuối thế kỷ XIX đầu thế kỷ XX"}, "answer": "D"}, {"n": 35, "q": "Xuất khẩu tư bản là đặc điểm của…", "options": {"A": "các nước giàu có", "B": "Chủ nghĩa tư bản", "C": "Chủ nghĩa tư bản độc quyền", "D": "Chủ nghĩa tư bản tự do cạnh tranh"}, "answer": "C"}, {"n": 36, "q": "Các cuộc xâm chiếm thuộc địa của các nước đế quốc diễn ra mạnh mẽ vào thời gian nào?", "options": {"A": "Thế kỉ XVII", "B": "Cuối thế kỉ XVII - đầu thế kỉ XVIII", "C": "Thế kỉ XIX", "D": "Cuối thế kỉ XIX - đầu thế kỉ XX"}, "answer": "D"}, {"n": 37, "q": "Nguyên nhân cốt lõi từ chủ nghĩa tư bản tự do cạnh tranh lên chủ nghĩa tư bản độc quyền là…", "options": {"A": "Tự do sản xuất dẫn đến độc quyền", "B": "Tự do cạnh tranh đẻ ra tập trung sản xuất dẫn đến độc quyền", "C": "Tích tụ sản xuất dẫn đến độc quyền", "D": "Cả A, B, C đều sai"}, "answer": "B"}, {"n": 38, "q": "Đâu KHÔNG phải là cách hình thành sở hữu nhà nước trong chủ nghĩa tư bản độc quyền nhà nước?", "options": {"A": "Xây dựng các xí nghiệp nhà nước", "B": "Mua lại các xí nghiệp tư nhân", "C": "Giải thể xí nghiệp", "D": "Cổ phần hóa xí nghiệp"}, "answer": "C"}, {"n": 39, "q": "Chọn phương án đúng nhất, chức năng của sở hữu nhà nước trong chủ nghĩa tư bản độc quyền nhà nước là:", "options": {"A": "Mở rộng sản xuất tư bản chủ nghĩa", "B": "Giải phóng tư bản của tổ chức độc quyền tư nhân", "C": "Làm chỗ dựa về kinh tế cho nhà nước hoạt", "D": "Cả A, B, C động"}, "answer": "D"}, {"n": 40, "q": "Đâu là chức năng của sở hữu nhà nước trong chủ nghĩa tư bản độc quyền nhà nước?", "options": {"A": "Giải phóng tư bản thừa của nhà nước", "B": "Mở rộng sản xuất tư bản chủ nghĩa", "C": "Bảo vệ lợi ích cho các xí nghiệp ngoài độc quyền", "D": "Bảo vệ lợi ích cho giai cấp vô sản"}, "answer": "B"}, {"n": 41, "q": "Trong chủ nghĩa tư bản độc quyền, khoa học kỹ thuật phát triển d ẫn đến:", "options": {"A": "Xuất hiện nhiều ngành nghề mới", "B": "Năng suất lao động tăng", "C": "Các xí nghiệp phải liên kết với nhau", "D": "Cả A, B, C"}, "answer": "D"}, {"n": 42, "q": "Chọn đáp án đúng nhất, chủ nghĩa tư bản độc quyền ra đời dưới sự tác động của…", "options": {"A": "Quy luật giá trị", "B": "Sự phát triển khoa học kỹ thuật và quy luật giá trị", "C": "Quy luật cung - cầu", "D": "Quy luật cạnh tranh"}, "answer": "B"}, {"n": 43, "q": "Mục đích chính của xuất khẩu tư bản trong chủ nghĩa tư bản độc quyền:", "options": {"A": "Thu lợi nhuận nhiều hơn so với đầu tư trong", "B": "Giúp đỡ các nước ngoài phát triển nước", "C": "Thực hiện giá trị sử dụng hàng hóa", "D": "Cả A, B, C"}, "answer": "A"}, {"n": 44, "q": "Dựa vào chủ thể xuất khẩu tư bản, có hình thức xuất khẩu tư bản:", "options": {"A": "Trực tiếp", "B": "Gián tiếp", "C": "Trực tiếp và gián tiếp", "D": "Nhà nước và tư nhân"}, "answer": "D"}, {"n": 45, "q": "Trong chủ nghĩa tư bản độc quyền nhà nước, đâu là công cụ để nhà nước điều tiết kinh tế?", "options": {"A": "Hệ thống chính trị", "B": "Hệ thống tín dụng - tiền tệ", "C": "Hệ thống quân sự", "D": "Hệ thống nhân sự"}, "answer": "B"}, {"n": 46, "q": "Đâu là chính sách điều tiết kinh tế của nhà nước trong chủ nghĩa tư bản độc quyền nhà nước?", "options": {"A": "Chính sách chống tham nhũng", "B": "Chính sách dân số", "C": "Chính sách chống lạm phát", "D": "Chính sách chống tệ nạn xã hội"}, "answer": "C"}, {"n": 47, "q": "Nhà nước tư sản sử dụng công cụ gì để điều tiết kinh tế trong chủ nghĩa tư bản độc quyền nhà nước?", "options": {"A": "Chỉ dùng ngân sách", "B": "Chỉ dùng thuế", "C": "Chỉ lập kế hoạch", "D": "Cả A, B, C"}, "answer": "D"}, {"n": 48, "q": "Tác động của xuất khẩu tư bản trong chủ nghĩa tư bản độc quyền:", "options": {"A": "Giúp các nước nhỏ lạc hậu phát triển", "B": "Tăng tính phụ thuộc kinh tế", "C": "Bành trướng sự thống trị của tư bản tài", "D": "Cả A, B, C chính"}, "answer": "D"}, {"n": 49, "q": "Trong chủ nghĩa tư bản độc quyền, quy luật lợi nhuận độc quyền cao phản ánh:", "options": {"A": "Giá cả và giá trị", "B": "Chính trị và quân sự", "C": "Thống trị và bóc lột", "D": "Văn hóa và xã hội"}, "answer": "C"}, {"n": 50, "q": "Dưới chủ nghĩa tư bản, tích tụ và tập trung sản xuất cao, biểu hiện ở…", "options": {"A": "số lượng các xí nghiệp tư bản lớn chiếm tỉ trọng nhỏ trong nền kinh tế, nhưng nắm giữ và chi phối thị trường", "B": "số lượng các xí nghiệp tư bản lớn chiếm tỉ trọng lớn trong nền kinh tế, nắm giữ và chi phối thị trường", "C": "số lượng các xí nghiệp tư bản nhỏ chiếm tỉ trọng lớn trong nền kinh tế, nắm giữ và chi phối thị trường", "D": "số lượng các xí nghiệp tư bản nhỏ chiếm tỉ trọng lớn trong nền kinh tế, không nắm giữ và chi phối thị trường"}, "answer": "A"}, {"n": 51, "q": "Trong chủ nghĩa tư bản độc quyền, cạnh tranh buộc các xí nghiệp phải:", "options": {"A": "Cải tiến kỹ thuật", "B": "Tăng quy mô sản xuất", "C": "Hình thành các xí nghiệp quy mô lớn", "D": "Cả A, B, C"}, "answer": "D"}, {"n": 52, "q": "Một trong những đòn bẩy quan trọng của sự ra đời chủ nghĩa tư bản độc quyền là:", "options": {"A": "Sự phát triển của hệ thống quân sự", "B": "Sự phát triển hệ thống tín dụng", "C": "Sự phát triển hệ thống chính trị", "D": "Cả A, B, C"}, "answer": "B"}, {"n": 53, "q": "Mục đích cuối cùng của tổ chức độc quyền là gì?", "options": {"A": "Thu lợi nhuận độc quyền cao", "B": "Xây dựng xí nghiệp quy mô lớn", "C": "Sản xuất và tiêu thụ hàng hóa", "D": "Đổi mới kỹ thuật"}, "answer": "A"}, {"n": 54, "q": "Có mấy hình thức tổ chức độc quyền liên kết ngang?", "options": {"A": "3", "B": "4", "C": "5", "D": "6"}, "answer": "A"}, {"n": 55, "q": "Trong chủ nghĩa tư bản độc quyền, Các ten là tổ chức độc quyền theo liên kết nào?", "options": {"A": "Ngang", "B": "Dọc", "C": "Ngang và dọc", "D": "Cả A, B, C"}, "answer": "A"}, {"n": 56, "q": "Cơ chế hoạt động của tổ chức độc quyền Các ten trong chủ nghĩa tư bản độc quyền là:", "options": {"A": "Sản xuất do ban quản trị chung quản lý", "B": "Tiêu thụ do ban quản trị chung quản lý", "C": "Sản xuất và tiêu thụ không do ban quản trị chung quản lý", "D": "Sản xuất và tiêu thụ do ban quản trị chung quản lý"}, "answer": "C"}, {"n": 57, "q": "Chọn đáp án đúng nhất, trong chủ nghĩa tư bản độc quyền, cơ chế hoạt động của tổ chức độc quyền Xanh - đi - ca là:", "options": {"A": "Sản xuất do ban quản trị quản lý", "B": "Lưu thông do ban quản trị quản lý", "C": "Sản xuất và lưu thông do ban quản trị quản lý", "D": "Sản xuất và lưu thông không do ban quản trị quản lý"}, "answer": "B"}, {"n": 58, "q": "Các nhà tư bản tham gia vào tổ chức độc quyền Tờ rớt gọi là gì?", "options": {"A": "Thành viên", "B": "Nhà doanh nghiệp", "C": "Nhà tư bản lớn", "D": "Cổ đông"}, "answer": "D"}, {"n": 59, "q": "Công xoóc - xi - om là tổ chức độc quyền có quy mô:", "options": {"A": "Lớn", "B": "Vừa", "C": "Nhỏ", "D": "Cả A, B, C"}, "answer": "A"}, {"n": 60, "q": "Vai trò của tổ chức độc quyền ngân hàng trong chủ nghĩa tư bản độc quyền:", "options": {"A": "Thâm nhập vào tổ chức độc quyền công nghiệp để giám sát", "B": "Trực tiếp đầu tư vào công nghiệp", "C": "Cho vay", "D": "Cả A, B, C"}, "answer": "D"}, {"n": 61, "q": "Tư bản tài chính thiết lập sự thống trị của mình thông qua:", "options": {"A": "Sản xuất kinh doanh trực tiếp", "B": "Chỉ áp dụng chế độ tham dự", "C": "Chỉ dùng thủ đoạn", "D": "Áp dụng chế độ tham dự và dùng thủ đoạn"}, "answer": "D"}, {"n": 62, "q": "Xuất khẩu tư bản là gì?", "options": {"A": "Xuất khẩu hàng hóa ra nước ngoài", "B": "Xuất khẩu lao động ra nước ngoài", "C": "Đầu tư và cho nước ngoài vay", "D": "Cả A, B, C"}, "answer": "C"}, {"n": 63, "q": "Lợi nhuận độc quyền cao là một phần lao động không công của người lao động:", "options": {"A": "Trong xí nghiệp độc quyền", "B": "Trong xí nghiệp ngoài độc quyền", "C": "Ở các nước phụ thuộc", "D": "Cả A, B, C"}, "answer": "D"}, {"n": 64, "q": "Cơ chế điều tiết của chủ nghĩa tư bản độc quyền nhà nước là:", "options": {"A": "Cơ chế tập trung quan liêu bao cấp và độc quyền nhà nước", "B": "Sự điều tiết của nhà nước và quân sự hóa nền kinh tế", "C": "Cơ chế thị trường, độc quyền tư nhân và sự can thiệp của nhà nước", "D": "Cơ chế quản lý và sự can thiệp của các đảng phái chính trị"}, "answer": "C"}, {"n": 65, "q": "Sự kết hợp về nhân sự giữa tổ chức độc quyền với nhà nước tư sản thông qua hội các:", "options": {"A": "Tập đoàn kinh tế", "B": "Chủ xí nghiệp", "C": "Doanh nghiệp", "D": "Doanh nghiệp vừa và nhỏ"}, "answer": "B"}, {"n": 66, "q": "Trong chủ nghĩa tư bản độc quyền nhà nước, sở hữu nhà nước thực hiện chức năng gì?", "options": {"A": "Đảm bảo vai trò thống trị kinh tế của nhà nước", "B": "Đảm bảo vai trò thống trị kinh tế của tổ chức độc quyền", "C": "Giải phóng tư bản của tổ chức độc quyền ra khỏi những ngành ít lãi", "D": "Giải phóng tư bản thừa của nhà nước"}, "answer": "C"}, {"n": 67, "q": "Đâu là hình thức biểu biện của chủ nghĩa tư bản độc quyền nhà nước?", "options": {"A": "Độc quyền kinh tế", "B": "Điều tiết kinh tế", "C": "Bao cấp kinh tế", "D": "Chỉ huy kinh tế"}, "answer": "B"}, {"n": 68, "q": "Hệ thống điều tiết kinh tế của nhà nước tư sản là tổng thể các:", "options": {"A": "Thiết chế và thể chế văn hóa", "B": "Thiết chế và thể chế xã hội", "C": "Thiết chế và thể chế kinh tế", "D": "Thiết chế và thể chế chính trị"}, "answer": "C"}, {"n": 69, "q": "Chọn đáp án đúng nhất, công cụ điều tiết kinh tế của nhà nước tư sản trong chủ nghĩa tư bản độc quyền nhà nước là:", "options": {"A": "Hành chính - chính sách", "B": "Hành chính - ngân sách", "C": "Hành chính - pháp luật", "D": "Hành chính - thuế"}, "answer": "C"}, {"n": 70, "q": "Trong chủ nghĩa tư bản độc quyền nhà nước, nhà nước tư sản điều tiết kinh tế bằng:", "options": {"A": "Chính sách kinh tế và công cụ điều tiết kinh", "B": "Bạo lực và cưỡng bức siêu kinh tế tế", "C": "Quân sự", "D": "Cả A, B, C"}, "answer": "A"}, {"n": 71, "q": "Chủ nghĩa tư bản độc quyền nhà nước ra đời là do:", "options": {"A": "Trình độ xã hội hóa cao của lực lượng lao", "B": "Quan hệ sản xuất phù hợp động", "C": "Xu hướng quốc tế hóa đời sống kinh tế", "D": "Cả A, B, C"}, "answer": "A"}, {"n": 72, "q": "Xét về bản chất, chủ nghĩa tư bản độc quyền nhà nước là một:", "options": {"A": "Chính sách trong giai đoạn độc quyền", "B": "Chế độ xã hội mới", "C": "Quan hệ kinh tế, chính trị, xã hội", "D": "Kiểu tổ chức kinh tế - xã hội mới"}, "answer": "C"}, {"n": 73, "q": "Đâu là một trong những biểu hiện của chủ nghĩa tư bản độc quyền nhà nước?", "options": {"A": "Xuất khẩu tư bản", "B": "Tích tụ, tập trung tư bản và các hình thức tổ chức độc quyền", "C": "Tư bản tài chính và đầu sỏ tài chính", "D": "Sự kết hợp về nhân sự giữa tổ chức độc quyền và nhà nước tư sản"}, "answer": "D"}, {"n": 74, "q": "Chọn phương án đúng nhất, chủ nghĩa tư bản độc quyền nhà nước là quá trình:", "options": {"A": "Tăng sức mạnh của tổ chức độc quyền", "B": "Tăng vai trò can thiệp của nhà nước vào kinh tế", "C": "Kết hợp sức mạnh kinh tế của tổ chức độc quyền với sức mạnh chính trị của nhà nước", "D": "Cả A, B, C"}, "answer": "D"}, {"n": 75, "q": "Cuộc khủng hoảng kinh tế năm 1873 đã:", "options": {"A": "Làm tăng lượng hàng hoá xuất khẩu", "B": "Làm các doanh nghiệp lớn bị xóa sổ", "C": "Dẫn đến sự hình thành độc quyền", "D": "Gây ra suy giảm dân số"}, "answer": "C"}];
+let mode = "practice", order = [], idx = 0, picked = {}, checkedPractice = {}, startAt = null, timerInt = null, finished = false;
+const EXAM_SECONDS = 75 * 60;
+const LETTERS = ["A","B","C","D"];
+
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+
+const HKEY = "quizHistory:" + location.pathname;
+function loadHist(){ try { return JSON.parse(localStorage.getItem(HKEY)) || []; } catch(e){ return []; } }
+function saveHist(e){ const h = loadHist(); h.push(e); try { localStorage.setItem(HKEY, JSON.stringify(h)); } catch(err){} }
+function fmtTime(t){ const d = new Date(t); const p = n => String(n).padStart(2,'0'); return p(d.getHours()) + ":" + p(d.getMinutes()) + " " + p(d.getDate()) + "/" + p(d.getMonth()+1) + "/" + d.getFullYear(); }
+function renderHistory(){
+  const h = loadHist();
+  const html = h.length ? ("<h3>Lịch sử làm bài — bạn đã làm " + h.length + " lần</h3>" + h.slice().reverse().slice(0,10).map((e, ri) => {
+    const n = h.length - ri;
+    return "<div class='hrow'><span>Lần " + n + " · " + fmtTime(e.t) + " · " + (e.mode === 'exam' ? "Thi thử" : "Luyện tập") + "</span><span><span style='color:#1d9d55;font-weight:600;'>Đúng " + e.right + "</span> · <span style='color:#d63b3b;font-weight:600;'>Sai " + (e.wrong + (e.blank||0)) + "</span> / " + e.total + " câu</span></div>";
+  }).join("") + "<div class='center' style='margin-top:10px;'><button class='btn ghost' style='padding:8px 16px;font-size:14px;' onclick='clearHist()'>Xóa lịch sử</button></div>") : "<h3>Lịch sử làm bài</h3><p style='font-size:14px;color:#5a6b80;'>Bạn chưa làm lần nào. Làm xong một lượt rồi nộp bài, kết quả đúng/sai của từng lần sẽ hiện ở đây.</p>";
+  const hs = document.getElementById('histStart'); if(hs){ hs.innerHTML = html; hs.classList.remove('hidden'); }
+  const hr = document.getElementById('histResult'); if(hr){ hr.innerHTML = h.length ? html : ""; hr.classList.toggle('hidden', !h.length); }
+}
+function clearHist(){ if(confirm("Xóa toàn bộ lịch sử làm bài trên máy này?")){ localStorage.removeItem(HKEY); renderHistory(); } }
+function goHome(){
+  finished = true; clearInterval(timerInt);
+  document.getElementById('screen-quiz').classList.add('hidden');
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-start').classList.remove('hidden');
+  renderHistory();
+  window.scrollTo({top:0});
+}
+
+function startQuiz(subset){
+  mode = document.querySelector('input[name="mode"]:checked') ? document.querySelector('input[name="mode"]:checked').value : mode;
+  let qs = subset ? subset.slice() : DATA.slice();
+  if(!subset && document.getElementById('shuffleQ').checked) shuffle(qs);
+  order = qs.map(q => {
+    let opts = LETTERS.filter(L => q.options[L] !== undefined && q.options[L] !== null && String(q.options[L]).trim() !== "").map(L => ({letter: L, text: q.options[L]}));
+    if(!subset && document.getElementById('shuffleA').checked) shuffle(opts);
+    return { n: q.n, q: q.q, note: q.note || "", options: opts, answerText: q.options[q.answer] };
+  });
+  idx = 0; picked = {}; checkedPractice = {}; finished = false;
+  document.getElementById('screen-start').classList.add('hidden');
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-quiz').classList.remove('hidden');
+  document.getElementById('btnSubmit').classList.remove('hidden');
+  startAt = Date.now();
+  clearInterval(timerInt); timerInt = setInterval(tick, 1000); tick();
+  render();
+}
+function tick(){
+  if(finished) return;
+  const el = Math.floor((Date.now()-startAt)/1000);
+  const t = document.getElementById('timer');
+  if(mode === 'exam'){
+    const left = Math.max(0, EXAM_SECONDS - el);
+    t.textContent = "⏱ Còn " + String(Math.floor(left/60)).padStart(2,'0') + ":" + String(left%60).padStart(2,'0');
+    if(left <= 0) submitQuiz();
+  } else {
+    t.textContent = "⏱ " + String(Math.floor(el/60)).padStart(2,'0') + ":" + String(el%60).padStart(2,'0');
+  }
+}
+function render(){
+  const item = order[idx];
+  document.getElementById('counter').textContent = "Câu " + (idx+1) + "/" + order.length;
+  document.getElementById('bar').style.width = ((idx+1)/order.length*100) + "%";
+  document.getElementById('qtext').textContent = item.q;
+  const box = document.getElementById('answers'); box.innerHTML = "";
+  item.options.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = "ans";
+    b.innerHTML = '<span class="tag">' + LETTERS[i] + '.</span>' ;
+    b.appendChild(document.createTextNode(o.text));
+    if(picked[idx] === i) b.classList.add('sel');
+    if(mode === 'practice' && checkedPractice[idx]){
+      if(o.text === item.answerText) b.classList.add('right');
+      else if(picked[idx] === i) b.classList.add('wrong');
+    }
+    b.onclick = () => choose(i);
+    box.appendChild(b);
+  });
+  const fb = document.getElementById('feedback');
+  if(mode === 'practice' && checkedPractice[idx]){
+    const ok = picked[idx] !== undefined && item.options[picked[idx]].text === item.answerText;
+    fb.className = "feedback " + (ok ? "ok" : "bad");
+    fb.textContent = ok ? "Đúng rồi!" : "Chưa đúng. Đáp án đúng: " + item.answerText;
+  } else { fb.className = "feedback"; fb.textContent = ""; }
+  const nt = document.getElementById('qnote');
+  if(item.note && (mode === 'exam' || checkedPractice[idx])) { nt.style.display = "block"; nt.textContent = item.note; }
+  else if(item.note && mode === 'practice' && checkedPractice[idx]) { nt.style.display = "block"; nt.textContent = item.note; }
+  else { nt.style.display = "none"; }
+  document.getElementById('btnPrev').disabled = idx === 0;
+  document.getElementById('btnNext').disabled = idx === order.length - 1;
+  updateLive(); renderGrid();
+}
+function choose(i){
+  if(finished) return;
+  if(mode === 'practice' && checkedPractice[idx]) return;
+  picked[idx] = i;
+  if(mode === 'practice') checkedPractice[idx] = true;
+  render();
+}
+function updateLive(){
+  document.getElementById('scoreLive').textContent = "";
+}
+function go(d){ idx = Math.min(order.length-1, Math.max(0, idx + d)); render(); window.scrollTo({top:0, behavior:'smooth'}); }
+function toggleGrid(){ document.getElementById('grid').classList.toggle('hidden'); }
+function renderGrid(){
+  const g = document.getElementById('grid'); g.innerHTML = "";
+  order.forEach((it, i) => {
+    const b = document.createElement('button');
+    b.textContent = i + 1;
+    if(picked[i] !== undefined) b.classList.add('done');
+    if(i === idx) b.classList.add('cur');
+    b.onclick = () => { idx = i; render(); };
+    g.appendChild(b);
+  });
+}
+function submitQuiz(){
+  if(finished) return;
+  if(mode === 'practice'){ finish(); return; }
+  const un = order.length - Object.keys(picked).length;
+  if(un > 0 && !confirm("Bạn còn " + un + " câu chưa chọn đáp án. Nộp bài luôn nhé?")) return;
+  finish();
+}
+function finish(){
+  finished = true; clearInterval(timerInt);
+  let right = 0; const wrongIdx = [];
+  order.forEach((it, i) => {
+    const ok = picked[i] !== undefined && it.options[picked[i]].text === it.answerText;
+    if(ok) right++; else wrongIdx.push(i);
+  });
+  document.getElementById('screen-quiz').classList.add('hidden');
+  document.getElementById('screen-result').classList.remove('hidden');
+  document.getElementById('finalScore').textContent = right + "/" + order.length;
+  let answeredWrong = 0, blank = 0;
+  order.forEach((it, i) => { if(picked[i] === undefined) blank++; else if(it.options[picked[i]].text !== it.answerText) answeredWrong++; });
+  const bd = "<span class='ok'>Đúng: " + right + " câu</span> · <span class='bad'>Sai: " + answeredWrong + " câu</span>" + (blank ? " · <span class='skip'>Chưa làm: " + blank + " câu</span>" : "");
+  document.getElementById('finalBreakdown').innerHTML = bd;
+  document.getElementById('finalBreakdown2').innerHTML = bd;
+  if(order.length === DATA.length) saveHist({ t: Date.now(), mode: mode, total: order.length, right: right, wrong: answeredWrong, blank: blank });
+  renderHistory();
+  const pct = Math.round(right / order.length * 100);
+  document.getElementById('finalMsg').textContent = "Đúng " + pct + "%" + (wrongIdx.length ? " — xem lại " + wrongIdx.length + " câu sai ở dưới nhé." : " — xuất sắc, đúng hết!");
+  const btn = document.getElementById('btnRetryWrong');
+  btn.classList.toggle('hidden', wrongIdx.length === 0);
+  const rv = document.getElementById('review'); rv.innerHTML = wrongIdx.length ? "<h3 style='margin-bottom:6px;'>Các câu làm sai / chưa làm:</h3>" : "";
+  wrongIdx.forEach(i => {
+    const it = order[i];
+    const div = document.createElement('div'); div.className = "item";
+    const your = picked[i] === undefined ? "(chưa chọn)" : it.options[picked[i]].text;
+    div.innerHTML = "<b>Câu " + it.n + ":</b> " + it.q + "<br><span class='yours'>Bạn chọn: " + your + "</span><br><span class='correct'>Đáp án đúng: " + it.answerText + "</span>" + (it.note ? "<br><small style='color:#8a6d1a'>" + it.note + "</small>" : "");
+    rv.appendChild(div);
+  });
+  window.scrollTo({top:0});
+}
+function retryWrong(){
+  const wrongKeys = order.filter((it, i) => !(picked[i] !== undefined && it.options[picked[i]].text === it.answerText)).map(it => it.n + "|" + it.q);
+  const subset = DATA.filter(q => wrongKeys.includes(q.n + "|" + q.q));
+  mode = 'practice';
+  startQuiz(subset);
+}
+renderHistory();
+</script>
+<!-- QUIZ-GATE-START -->
+<style>
+#qg-overlay{position:fixed;inset:0;background:#f2f5fa;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#qg-box{background:#fff;border-radius:14px;box-shadow:0 4px 24px rgba(31,59,99,.15);max-width:420px;width:100%;padding:26px 22px;text-align:center}
+#qg-box h2{font-size:19px;color:#1f3b63;margin-bottom:8px}
+#qg-box p{font-size:14px;color:#5a6b80;margin-bottom:14px;line-height:1.5}
+#qg-box input{width:100%;padding:12px;border:1.5px solid #cfd9e6;border-radius:9px;font-size:15px;margin-bottom:10px}
+#qg-box button{width:100%;padding:13px;border:0;border-radius:9px;background:#1f5fa8;color:#fff;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:8px}
+#qg-box button.secondary{background:#e8eef6;color:#1f3b63}
+#qg-msg{font-size:14px;min-height:20px;margin-bottom:8px}
+#qg-msg.err{color:#c0392b}#qg-msg.ok{color:#1e8449}
+#qg-watermark{position:fixed;right:10px;bottom:8px;z-index:99998;font-size:12px;color:rgba(31,59,99,.45);pointer-events:none;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+</style>
+<div id="qg-overlay"><div id="qg-box">
+<h2>Xác nhận người học</h2>
+<p id="qg-intro">Nhập họ tên của bạn để đăng ký vào làm bài. Sau khi được người bán xác nhận, bạn sẽ nhận mã riêng để kích hoạt trên thiết bị này.</p>
+<div id="qg-msg"></div>
+<input id="qg-name" placeholder="Họ và tên" autocomplete="name">
+<input id="qg-phone" placeholder="Số điện thoại (không bắt buộc)" autocomplete="tel">
+<input id="qg-code" placeholder="Mã kích hoạt" style="display:none;text-transform:uppercase">
+<button id="qg-register">Đăng ký vào làm bài</button>
+<button id="qg-have-code" class="secondary">Tôi đã có mã kích hoạt</button>
+<button id="qg-activate" style="display:none">Kích hoạt</button>
+</div></div>
+<script>
+(function(){
+var API="https://quiz-gate.quizgate-nam.workers.dev";
+var SUBJECT="ktct";var QUIZ="ktct-chuong4";
+function ls(k,v){if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}
+var deviceId=ls("qg_device");
+if(!deviceId){deviceId="d"+Math.random().toString(36).slice(2)+Date.now().toString(36);ls("qg_device",deviceId);}
+var msg=document.getElementById("qg-msg");
+function show(t,cls){msg.textContent=t;msg.className=cls||"";}
+function openQuiz(name){
+  var o=document.getElementById("qg-overlay");if(o)o.remove();
+  var w=document.createElement("div");w.id="qg-watermark";w.textContent="Bài làm của: "+name;
+  document.body.appendChild(w);
+}
+function post(path,data){
+  return fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)})
+    .then(function(r){return r.json().then(function(j){return{status:r.status,body:j};});});
+}
+var session=ls("qg_session_"+SUBJECT);
+if(session){
+  post("/validate",{session:session,subject:SUBJECT,deviceId:deviceId}).then(function(res){
+    if(res.body.ok){openQuiz(res.body.name);}
+    else{localStorage.removeItem("qg_session_"+SUBJECT);show("Phiên đã hết hạn hoặc bị khóa, vui lòng đăng ký lại.","err");}
+  }).catch(function(){show("Không kết nối được hệ thống xác nhận, kiểm tra mạng rồi tải lại trang.","err");});
+}
+var nameInput=document.getElementById("qg-name");
+if(ls("qg_name"))nameInput.value=ls("qg_name");
+document.getElementById("qg-register").onclick=function(){
+  var name=nameInput.value.trim();
+  if(!name){show("Bạn nhập họ tên trước nhé.","err");return;}
+  ls("qg_name",name);
+  show("Đang gửi đăng ký...");
+  post("/register",{name:name,phone:document.getElementById("qg-phone").value.trim(),quiz:QUIZ,subject:SUBJECT,deviceId:deviceId})
+  .then(function(res){
+    if(res.body.status==="pending")show("Đã ghi nhận đăng ký của "+name+". Vui lòng chờ người bán xác nhận, sau đó bấm \"Tôi đã có mã kích hoạt\" để nhập mã.","ok");
+    else if(res.body.status==="approved")show("Bạn đã được xác nhận. Bấm \"Tôi đã có mã kích hoạt\" để nhập mã người bán gửi.","ok");
+    else if(res.body.status==="active")show("Thiết bị này đã kích hoạt. Nếu không vào được, liên hệ người bán.","ok");
+    else if(res.body.status==="locked")show("Tài khoản đã bị khóa. Liên hệ người bán.","err");
+    else show(res.body.error||"Có lỗi, thử lại sau.","err");
+  }).catch(function(){show("Không kết nối được hệ thống, kiểm tra mạng rồi thử lại.","err");});
+};
+document.getElementById("qg-have-code").onclick=function(){
+  document.getElementById("qg-code").style.display="block";
+  document.getElementById("qg-activate").style.display="block";
+  document.getElementById("qg-register").style.display="none";
+  this.style.display="none";
+  show("Nhập mã kích hoạt người bán đã gửi cho bạn.");
+};
+document.getElementById("qg-activate").onclick=function(){
+  var name=nameInput.value.trim();
+  var code=document.getElementById("qg-code").value.trim();
+  if(!name||!code){show("Nhập đủ họ tên và mã kích hoạt nhé.","err");return;}
+  ls("qg_name",name);
+  show("Đang kích hoạt...");
+  post("/activate",{name:name,code:code,subject:SUBJECT,deviceId:deviceId}).then(function(res){
+    if(res.body.ok){ls("qg_session_"+SUBJECT,res.body.session);openQuiz(res.body.name);}
+    else show(res.body.error||"Kích hoạt không thành công.","err");
+  }).catch(function(){show("Không kết nối được hệ thống, kiểm tra mạng rồi thử lại.","err");});
+};
+})();
+</script>
+<!-- QUIZ-GATE-END -->
+</body>
+</html>
